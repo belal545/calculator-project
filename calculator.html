@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الآلة الحاسبة</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container calc-page">
+        <div class="calc-wrapper">
+            <div class="calc-card">
+                <div class="calc-header">
+                    <h2>🧮 الآلة الحاسبة</h2>
+                    <a href="index.html" class="btn-back">🏠 الرئيسية</a>
+                </div>
+
+                <div class="calc-display">
+                    <input type="text" id="display" readonly placeholder="0">
+                </div>
+
+                <div class="calc-buttons">
+                    <button class="btn-clear" onclick="clearDisplay()">C</button>
+                    <button class="btn-operator" onclick="appendValue('/')">÷</button>
+                    <button class="btn-operator" onclick="appendValue('*')">×</button>
+                    <button class="btn-operator" onclick="appendValue('-')">−</button>
+
+                    <button onclick="appendValue('7')">7</button>
+                    <button onclick="appendValue('8')">8</button>
+                    <button onclick="appendValue('9')">9</button>
+                    <button class="btn-operator" onclick="appendValue('+')">+</button>
+
+                    <button onclick="appendValue('4')">4</button>
+                    <button onclick="appendValue('5')">5</button>
+                    <button onclick="appendValue('6')">6</button>
+                    <button class="btn-equal" onclick="calculate()">=</button>
+
+                    <button onclick="appendValue('1')">1</button>
+                    <button onclick="appendValue('2')">2</button>
+                    <button onclick="appendValue('3')">3</button>
+                    <button class="btn-zero" onclick="appendValue('0')">0</button>
+
+                    <button onclick="appendValue('.')">.</button>
+                    <button class="btn-delete" onclick="deleteLast()">⌫</button>
+                </div>
+
+                <div class="calc-result">
+                    <p>النتيجة: <span id="result">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+       
+        let lastResult = 0;
+
+        function appendValue(value) {
+            const display = document.getElementById('display');
+            
+            // إذا كانت الشاشة تعرض نتيجة (آخر عملية = )، نبدأ من جديد
+            if (display.dataset.justCalculated === 'true') {
+                display.value = '';
+                display.dataset.justCalculated = 'false';
+            }
+            
+            if (display.value === '0' && value !== '.') {
+                display.value = value;
+            } else {
+                display.value += value;
+            }
+            
+          
+            updateLiveResult();
+        }
+
+        function updateLiveResult() {
+            const display = document.getElementById('display');
+            const resultSpan = document.getElementById('result');
+            
+            
+            if (display.dataset.justCalculated === 'true') {
+                return;
+            }
+            
+            try {
+                if (display.value && display.value !== 'خطأ' && display.value !== '') {
+                    const result = Function('"use strict"; return (' + display.value + ')')();
+                    if (isFinite(result)) {
+                        resultSpan.textContent = result;
+                        lastResult = result;
+                    }
+                }
+            } catch (error) {
+              
+            }
+        }
+
+        function clearDisplay() {
+            const display = document.getElementById('display');
+            display.value = '0';
+            display.dataset.justCalculated = 'false';
+            document.getElementById('result').textContent = '0';
+            lastResult = 0;
+        }
+
+        function deleteLast() {
+            const display = document.getElementById('display');
+            
+            if (display.dataset.justCalculated === 'true') {
+                display.value = '0';
+                display.dataset.justCalculated = 'false';
+                document.getElementById('result').textContent = '0';
+                return;
+            }
+            
+            display.value = display.value.slice(0, -1) || '0';
+            updateLiveResult();
+        }
+
+        function calculate() {
+            const display = document.getElementById('display');
+            const resultSpan = document.getElementById('result');
+            
+        
+            if (!display.value || display.value === 'خطأ') {
+                return;
+            }
+            
+            try {
+        
+                const result = Function('"use strict"; return (' + display.value + ')')();
+                
+                if (isFinite(result)) {
+                    
+                    lastResult = result;
+                    
+                
+                    resultSpan.textContent = result;
+                    
+        
+                    display.value = result;
+                    
+
+                    display.dataset.justCalculated = 'true';
+                } else {
+                    resultSpan.textContent = '⚠️ خطأ';
+                    display.value = 'خطأ';
+                }
+            } catch (error) {
+                resultSpan.textContent = '⚠️ خطأ';
+                display.value = 'خطأ';
+            }
+        }
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            if (key >= '0' && key <= '9') appendValue(key);
+            if (key === '.') appendValue('.');
+            if (key === '+' || key === '-' || key === '*' || key === '/') appendValue(key);
+            if (key === 'Enter') calculate();
+            if (key === 'Backspace') deleteLast();
+            if (key === 'Escape') clearDisplay();
+        });
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const display = document.getElementById('display');
+            display.dataset.justCalculated = 'false';
+        });
+    </script>
+</body>
+</html>
